@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish the release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LuaJIT and dkjson
+        run: sudo apt-get update && sudo apt-get install -y luajit lua-dkjson
+
+      - name: Check the tag matches the plugin version
+        run: |
+          version=$(sed -n 's/.*version = "\(.*\)".*/\1/p' archive.koplugin/_meta.lua)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in _meta.lua"
+            exit 1
+          fi
+
+      - name: make check
+        run: make check
+
+      - name: Build the plugin zip and checksums
+        run: |
+          make dist
+          cd dist && sha256sum ./*.zip | sed 's# \./# #' > SHA256SUMS
+
+      - name: Write the release notes
+        run: scripts/release_notes.sh "${GITHUB_REF_NAME#v}" > release-notes.md
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file release-notes.md \
+            --verify-tag

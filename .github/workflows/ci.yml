@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Syntax check and unit specs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LuaJIT and dkjson
+        run: sudo apt-get update && sudo apt-get install -y luajit lua-dkjson
+
+      - name: make check
+        run: make check
