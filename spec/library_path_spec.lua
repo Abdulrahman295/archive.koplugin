@@ -1,4 +1,4 @@
-local Library = require("iarchive/library")
+local Library = require("iarchive/application/library")
 
 local function library()
     return Library.new{ store = {} }

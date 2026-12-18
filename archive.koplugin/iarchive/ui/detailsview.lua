@@ -48,7 +48,7 @@ local DetailsView = InputContainer:extend{
 -- "ara, eng" -> "العربية, English"
 local function languageNames(tags)
     if not tags then return nil end
-    local Languages = require("iarchive/languages")
+    local Languages = require("iarchive/domain/languages")
     local names = {}
     for tag in tags:gmatch("[^,;]+") do
         table.insert(names, Languages.nameForTag(tag:match("^%s*(.-)%s*$")))

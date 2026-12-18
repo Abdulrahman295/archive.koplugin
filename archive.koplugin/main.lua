@@ -2,13 +2,17 @@
 Internet Archive: search the Internet Archive and download openly available
 books.
 
-This file is the glue between KOReader and the plugin's modules:
-- iarchive/catalog: talking to the Internet Archive (search, Item details)
-- iarchive/library: on-device paths and Download history
-- iarchive/preferences: the reader's choices, with defaults
-- iarchive/ui/*: the dialogs and menus
+The plugin's modules are layered; each depends only on layers above it in
+this list:
+- iarchive/domain: pure rules (Arabic spelling variants, Search languages)
+- iarchive/application: the use cases, with storage and HTTP injected:
+  catalog (search, Item details), library (file paths, Download history),
+  preferences (the reader's choices)
+- iarchive/adapters: KOReader-backed transport (HTTP) and settings (file)
+- iarchive/ui: the dialogs and menus
 
-It owns the screens' lifetimes (a new search replaces the old results,
+This file is the composition root: the only place that knows the adapters
+and hands them to the application and ui modules. It also owns the screens' lifetimes (a new search replaces the old results,
 opening a book closes every screen) and the download flow.
 
 @module koplugin.archive
@@ -44,15 +48,15 @@ end
 
 function Archive:getSettings()
     if not self.settings then
-        self.settings = require("iarchive/settings").open()
+        self.settings = require("iarchive/adapters/settings").open()
     end
     return self.settings
 end
 
---- The reader's choices; see iarchive/preferences.
+--- The reader's choices; see iarchive/application/preferences.
 function Archive:getPreferences()
     if not self.preferences then
-        self.preferences = require("iarchive/preferences").new{
+        self.preferences = require("iarchive/application/preferences").new{
             store = self:getSettings(),
             home_folder = function() return require("apps/filemanager/filemanagerutil").getHomeFolder() end,
         }
@@ -62,8 +66,8 @@ end
 
 function Archive:getCatalog()
     if not self.catalog then
-        local Transport = require("iarchive/transport")
-        self.catalog = require("iarchive/catalog").new{
+        local Transport = require("iarchive/adapters/transport")
+        self.catalog = require("iarchive/application/catalog").new{
             transport = Transport.request,
         }
     end
@@ -164,7 +168,7 @@ end
 
 function Archive:getLibrary()
     if not self.library then
-        self.library = require("iarchive/library").new{ store = self:getSettings() }
+        self.library = require("iarchive/application/library").new{ store = self:getSettings() }
     end
     return self.library
 end
@@ -211,6 +215,7 @@ end
 
 function Archive:startDownload(item, file, path)
     require("iarchive/ui/downloader").start{
+        fetch = require("iarchive/adapters/transport").download,
         url = file.url,
         path = path,
         size = file.size,

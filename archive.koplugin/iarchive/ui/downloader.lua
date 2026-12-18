@@ -5,6 +5,9 @@ progress bar.
 The subprocess writes to "<target>.part". The parent polls the size of that
 file to move the progress bar, so the UI stays responsive. On success the
 partial file is renamed to the target; on failure or cancel it is deleted.
+
+The transfer itself is injected (`opts.fetch`), so this screen does not
+depend on the network adapter.
 ]]
 
 local ProgressbarDialog = require("ui/widget/progressbardialog")
@@ -15,8 +18,6 @@ local logger = require("logger")
 local util = require("util")
 local _ = require("gettext")
 
-local Transport = require("iarchive/transport")
-
 local Downloader = {}
 
 local POLL_SECONDS = 1
@@ -26,6 +27,8 @@ local function partialSize(path)
 end
 
 --- Starts a download.
+-- @param opts.fetch     function(url, path) -> true | nil, message; runs
+--                       in the subprocess and writes the File to path
 -- @param opts.url       File URL
 -- @param opts.path      target path
 -- @param opts.size      expected size in bytes, if known (drives the bar)
@@ -47,7 +50,7 @@ function Downloader.start(opts)
     os.remove(part)
 
     local pid, read_fd = ffiutil.runInSubProcess(function(_pid, write_fd)
-        local ok, err = Transport.download(opts.url, part)
+        local ok, err = opts.fetch(opts.url, part)
         ffiutil.writeToFD(write_fd, ok and "ok" or ("error:" .. tostring(err)), true)
     end, true)
     if not pid then

@@ -1,4 +1,4 @@
-local Library = require("iarchive/library")
+local Library = require("iarchive/application/library")
 local helpers = require("helpers")
 
 -- A key/value store over a plain table, like the plugin's settings file.

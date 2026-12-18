@@ -1,4 +1,4 @@
-local Preferences = require("iarchive/preferences")
+local Preferences = require("iarchive/application/preferences")
 
 local function prefs(stored)
     return Preferences.new{

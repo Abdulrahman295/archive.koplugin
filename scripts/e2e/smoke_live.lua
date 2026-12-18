@@ -15,8 +15,8 @@ G_reader_settings = require("luasettings"):open(work_dir .. "/settings.reader.lu
 local Device = require("device")
 assert(Device)
 
-local Transport = require("iarchive/transport")
-local Catalog = require("iarchive/catalog")
+local Transport = require("iarchive/adapters/transport")
+local Catalog = require("iarchive/application/catalog")
 
 local catalog = Catalog.new{ transport = Transport.request }
 local failures = 0

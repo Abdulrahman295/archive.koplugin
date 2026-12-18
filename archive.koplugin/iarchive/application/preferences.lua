@@ -24,8 +24,8 @@ Storage is injected, as for Library: a key/value store with `get(key)` and
 `set(key, value)`, or a plain table. Plain Lua, so it runs in tests.
 ]]
 
-local Catalog = require("iarchive/catalog")
-local Languages = require("iarchive/languages")
+local Catalog = require("iarchive/application/catalog")
+local Languages = require("iarchive/domain/languages")
 
 local Preferences = {}
 Preferences.__index = Preferences

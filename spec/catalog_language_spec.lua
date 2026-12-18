@@ -1,5 +1,5 @@
-local Catalog = require("iarchive/catalog")
-local Languages = require("iarchive/languages")
+local Catalog = require("iarchive/application/catalog")
+local Languages = require("iarchive/domain/languages")
 local helpers = require("helpers")
 
 local function queryFor(search)

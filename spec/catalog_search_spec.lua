@@ -1,4 +1,4 @@
-local Catalog = require("iarchive/catalog")
+local Catalog = require("iarchive/application/catalog")
 local helpers = require("helpers")
 
 local function searchWith(reply, query)

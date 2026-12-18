@@ -13,8 +13,8 @@ All functions return a result, or `nil, message` with a readable message.
 ]]
 
 local json = require("dkjson")
-local Arabic = require("iarchive/arabic")
-local Languages = require("iarchive/languages")
+local Arabic = require("iarchive/domain/arabic")
+local Languages = require("iarchive/domain/languages")
 
 local Catalog = {}
 Catalog.__index = Catalog
@@ -193,7 +193,7 @@ end
 
 --- Searches for Open Items.
 -- @param query.text      the reader's query
--- @param query.language  Search language key (see iarchive/languages);
+-- @param query.language  Search language key (see iarchive/domain/languages);
 --                        nil or "any" for no restriction
 -- @param query.format    "any" (default), "EPUB", "PDF" or "DjVu"
 -- @param query.sort      "relevance" (default), "downloads" or "newest"

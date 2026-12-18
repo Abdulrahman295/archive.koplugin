@@ -10,7 +10,7 @@ local UIManager = require("ui/uimanager")
 local _ = require("gettext")
 local T = require("ffi/util").template
 
-local Preferences = require("iarchive/preferences")
+local Preferences = require("iarchive/application/preferences")
 
 local SettingsMenu = {}
 

@@ -14,9 +14,9 @@ local InputDialog = require("ui/widget/inputdialog")
 local UIManager = require("ui/uimanager")
 local _ = require("gettext")
 
-local Catalog = require("iarchive/catalog")
+local Catalog = require("iarchive/application/catalog")
 local Display = require("iarchive/ui/display")
-local Languages = require("iarchive/languages")
+local Languages = require("iarchive/domain/languages")
 local T = require("ffi/util").template
 
 local SearchDialog = {}
