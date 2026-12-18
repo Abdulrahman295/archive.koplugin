@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug", "needs-triage"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Search for "…" with Language set to …
+        2. Tap …
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and model
+      placeholder: Kindle Paperwhite 5, Kobo Clara 2E, Android…
+    validations:
+      required: true
+  - type: input
+    id: koreader
+    attributes:
+      label: KOReader version
+      description: Shown in Help ▸ About.
+      placeholder: v2026.07.1
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin version
+      placeholder: 0.1.0
+  - type: textarea
+    id: log
+    attributes:
+      label: crash.log excerpt
+      description: The lines mentioning "archive" from koreader/crash.log, if any.
+      render: text
