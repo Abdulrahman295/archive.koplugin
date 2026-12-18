@@ -12,7 +12,7 @@ Built for Arabic and every other language, with no account and no computer neede
 [![Lua](https://img.shields.io/badge/Lua-LuaJIT%202.1-000080?style=flat-square&logo=lua&logoColor=white)](https://luajit.org)
 [![Devices](https://img.shields.io/badge/devices-Kindle%20%7C%20Kobo%20%7C%20PocketBook%20%7C%20Android-555?style=flat-square)](#-installation)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-orange?style=flat-square)](LICENSE)
-[![Unit tests](https://img.shields.io/badge/unit%20specs-104%20passing-brightgreen?style=flat-square)](#-development)
+[![Unit tests](https://img.shields.io/badge/unit%20specs-107%20passing-brightgreen?style=flat-square)](#-development)
 
 [Features](#-features) •
 [Screenshots](#-screenshots) •
@@ -94,11 +94,11 @@ koreader/plugins/archive.koplugin/
 ├── _meta.lua
 ├── main.lua
 └── iarchive/
-    ├── arabic.lua  catalog.lua  languages.lua  library.lua
-    ├── preferences.lua  settings.lua  transport.lua
-    └── ui/
-        ├── detailsview.lua  display.lua  downloader.lua  historymenu.lua
-        └── resultrow.lua  resultsmenu.lua  searchdialog.lua  settingsmenu.lua
+    ├── domain/        arabic.lua  languages.lua
+    ├── application/   catalog.lua  library.lua  preferences.lua
+    ├── adapters/      settings.lua  transport.lua
+    └── ui/            detailsview.lua  display.lua  downloader.lua  historymenu.lua
+                       resultrow.lua  resultsmenu.lua  searchdialog.lua  settingsmenu.lua
 ```
 
 </details>
@@ -154,46 +154,67 @@ Files in other formats (audio, images, metadata, torrents…) are not shown.
 
 ## 🏗️ Architecture
 
-The plugin is a thin layer of KOReader glue (`main.lua`) over a few deep modules. The modules that hold the logic are plain Lua with injected I/O, so they run in fast unit tests without KOReader.
+The modules under `archive.koplugin/iarchive/` follow the clean architecture dependency rule: four layers, and dependencies only point inward, toward the domain. `main.lua` is the composition root. It is the only file that knows the adapters, and it hands them to the application and UI modules. `spec/architecture_spec.lua` fails the build if a module requires a layer it must not know.
 
 ```mermaid
-flowchart LR
-    main["main.lua<br/><i>KOReader glue</i>"]
-    subgraph ui["iarchive/ui"]
+flowchart TB
+    main["main.lua<br/><i>composition root: menus, screen lifetimes, download flow</i>"]
+
+    subgraph ui["ui/ · presentation"]
+        direction LR
         search[searchdialog]
-        results[resultsmenu + resultrow]
+        results["resultsmenu<br/>resultrow"]
         details[detailsview]
         downloader[downloader]
         history[historymenu]
         settingsmenu[settingsmenu]
+        display[display]
     end
-    subgraph core["iarchive (plain Lua, unit-tested)"]
-        catalog["catalog<br/><i>search · item details</i>"]
-        arabic[arabic]
-        languages[languages]
+
+    subgraph adapters["adapters/ · KOReader infrastructure"]
+        direction LR
+        transport["transport<br/><i>HTTP</i>"]
+        settings["settings<br/><i>LuaSettings file</i>"]
+    end
+
+    subgraph application["application/ · use cases"]
+        direction LR
+        catalog["catalog<br/><i>search · Item details</i>"]
         library["library<br/><i>file paths · history</i>"]
-        prefs["preferences<br/><i>choices + defaults</i>"]
+        prefs["preferences<br/><i>choices · defaults</i>"]
     end
-    transport["transport<br/><i>HTTP adapter</i>"]
-    settings["settings<br/><i>LuaSettings adapter</i>"]
+
+    subgraph domain["domain/ · pure rules"]
+        direction LR
+        arabic["arabic<br/><i>spelling variants</i>"]
+        languages["languages<br/><i>Search languages</i>"]
+    end
+
     IA[("archive.org")]
+    disk[("settings/archive.lua")]
 
     main --> ui
-    main --> catalog & library & prefs
-    catalog --> arabic & languages
-    catalog -. injected .-> transport --> IA
-    library -. injected .-> settings
-    prefs -. injected .-> settings
-    downloader --> transport
+    main --> application
+    main -->|"creates and injects"| adapters
+    ui --> application
+    ui --> domain
+    application --> domain
+    catalog -.->|"transport (injected)"| transport
+    library -.->|"store (injected)"| settings
+    prefs -.->|"store (injected)"| settings
+    downloader -.->|"fetch (injected)"| transport
+    transport --> IA
+    settings --> disk
 ```
 
-| Module | Responsibility |
-|---|---|
-| `catalog` | Builds Internet Archive queries (language, format, sort, Arabic spelling variants), parses search results and item metadata, picks the openable files in preferred order. |
-| `library` | Safe, unique file names (FAT32- and Arabic-safe, length-capped) and the Download history. |
-| `preferences` | Every user choice, validated, with defaults; builds the search query. |
-| `transport` | KOReader's HTTP stack: timeouts, redirects, readable error messages, streamed downloads. |
-| `ui/*` | Screens. `downloader` runs the transfer in a subprocess so the UI stays responsive. |
+| Layer | Modules | May require | Responsibility |
+|---|---|---|---|
+| `domain/` | `arabic`, `languages` | nothing | Arabic spelling variants for search; the Search language table and its Internet Archive tags. |
+| `application/` | `catalog`, `library`, `preferences` | `domain` | Build queries and parse Internet Archive responses; name downloaded files and keep the Download history; validate the reader's choices. Storage and HTTP are passed in, so all of it runs in unit tests without KOReader. |
+| `adapters/` | `transport`, `settings` | `domain`, `application` | KOReader's HTTP stack (timeouts, redirects, readable errors, streamed downloads) and the plugin's settings file. |
+| `ui/` | `searchdialog`, `resultsmenu`, `resultrow`, `detailsview`, `downloader`, `historymenu`, `settingsmenu`, `display` | `domain`, `application` | Screens and widgets. `downloader` runs the transfer in a subprocess so the UI stays responsive. |
+
+Dotted arrows are dependencies passed in at runtime by `main.lua`: the inner module only knows the interface it was given (`transport(request)`, `store:get/set`, `fetch(url, path)`), never the adapter module.
 
 The vocabulary (Item, File, Openable format, Preferred format…) is defined in [`GLOSSARY.md`](GLOSSARY.md).
 
@@ -225,6 +246,9 @@ make dist         # dist/archive.koplugin-<version>.zip
 ├── archive.koplugin/        the plugin (this folder is what ships)
 │   ├── main.lua             KOReader glue: menus, screens, download flow
 │   └── iarchive/            modules (prefixed to avoid clashes on package.path)
+│       ├── domain/          pure rules: Arabic spelling, Search languages
+│       ├── application/     use cases: catalog, library, preferences
+│       ├── adapters/        KOReader HTTP transport and settings file
 │       └── ui/              screens and widgets
 ├── spec/                    unit specs + recorded archive.org responses (fixtures/)
 ├── scripts/
@@ -270,7 +294,7 @@ A download only fails when no data arrives for 30 seconds, so large files on slo
 Issues and pull requests are welcome. Before opening a pull request:
 
 1. Run `make check`, and `make ui` if you changed a screen.
-2. Add or update a spec in `spec/` for any change to `catalog`, `library` or `preferences`.
+2. Add or update a spec in `spec/` for any change under `domain/` or `application/`, and keep to the layer rules in [Architecture](#%EF%B8%8F-architecture).
 3. Use the words in [`GLOSSARY.md`](GLOSSARY.md) in code and messages.
 4. Write commits in the [Conventional Commits](https://www.conventionalcommits.org) style (`feat(ui): …`, `fix(catalog): …`).
 
