@@ -6,9 +6,10 @@
 
 Built for Arabic and every other language, with no account and no computer needed.
 
+[![CI](https://github.com/Abdulrahman295/archive.koplugin/actions/workflows/ci.yml/badge.svg)](https://github.com/Abdulrahman295/archive.koplugin/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Abdulrahman295/archive.koplugin?style=flat-square)](https://github.com/Abdulrahman295/archive.koplugin/releases/latest)
 [![KOReader](https://img.shields.io/badge/KOReader-plugin-1a1a1a?style=flat-square&logo=bookstack&logoColor=white)](https://koreader.rocks)
 [![Tested on](https://img.shields.io/badge/tested%20on-v2026.07.1-2f6f4f?style=flat-square)](https://github.com/koreader/koreader/releases)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue?style=flat-square)](CHANGELOG.md)
 [![Lua](https://img.shields.io/badge/Lua-LuaJIT%202.1-000080?style=flat-square&logo=lua&logoColor=white)](https://luajit.org)
 [![Devices](https://img.shields.io/badge/devices-Kindle%20%7C%20Kobo%20%7C%20PocketBook%20%7C%20Android-555?style=flat-square)](#-installation)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-orange?style=flat-square)](LICENSE)
@@ -74,7 +75,7 @@ Built for Arabic and every other language, with no account and no computer neede
 
 ## 📦 Installation
 
-1. Download `archive.koplugin-<version>.zip` from the releases page, or build it with `make dist`.
+1. Download `archive.koplugin-<version>.zip` from the [latest release](https://github.com/Abdulrahman295/archive.koplugin/releases/latest), or build it with `make dist`.
 2. Unzip it into KOReader's `plugins` folder on your device, so that you get a folder named `archive.koplugin`:
 
    | Device | Plugins folder |
@@ -254,11 +255,13 @@ make dist         # dist/archive.koplugin-<version>.zip
 ├── scripts/
 │   ├── test.sh              spec runner (busted, or the bundled busted_lite)
 │   ├── check_syntax.sh
+│   ├── release_notes.sh     release notes from CHANGELOG.md (used by the release workflow)
 │   ├── lib/                 busted_lite.lua, check_syntax.lua
 │   └── e2e/                 live, UI and full-emulator checks; README screenshots
 ├── docs/
 │   ├── screenshots/         README images (make screenshots)
 │   └── agents/              notes for coding agents
+├── .github/                 CI and release workflows, issue and PR templates
 ├── GLOSSARY.md              domain vocabulary
 ├── CHANGELOG.md
 └── Makefile
@@ -289,6 +292,12 @@ A download only fails when no data arrives for 30 seconds, so large files on slo
 
 </details>
 
+## 🚢 Releasing
+
+1. Move the *Unreleased* notes in `CHANGELOG.md` under a new version heading, and set the same `version` in `archive.koplugin/_meta.lua`.
+2. Commit, then tag and push: `git tag -a v0.2.0 -m "v0.2.0" && git push origin main v0.2.0`.
+3. The [release workflow](.github/workflows/release.yml) checks the tag matches `_meta.lua`, runs `make check`, and publishes the release with the plugin zip, `SHA256SUMS` and the changelog notes.
+
 ## 🤝 Contributing
 
 Issues and pull requests are welcome. Before opening a pull request:
@@ -296,7 +305,8 @@ Issues and pull requests are welcome. Before opening a pull request:
 1. Run `make check`, and `make ui` if you changed a screen.
 2. Add or update a spec in `spec/` for any change under `domain/` or `application/`, and keep to the layer rules in [Architecture](#%EF%B8%8F-architecture).
 3. Use the words in [`GLOSSARY.md`](GLOSSARY.md) in code and messages.
-4. Write commits in the [Conventional Commits](https://www.conventionalcommits.org) style (`feat(ui): …`, `fix(catalog): …`).
+4. Add a line under *Unreleased* in [`CHANGELOG.md`](CHANGELOG.md) for user-visible changes.
+5. Write commits in the [Conventional Commits](https://www.conventionalcommits.org) style (`feat(ui): …`, `fix(catalog): …`).
 
 ## 🙏 Acknowledgements
 

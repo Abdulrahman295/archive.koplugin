@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
 ## [0.1.0] - 2026-12-18
 
 First release.
@@ -26,3 +28,6 @@ First release.
   "open it now", written to a `.part` file first so no broken book is left.
 - Download history of the last 100 downloads: open, re-download, remove, clear.
 - Settings: download folder, Preferred format order, results per page.
+
+[Unreleased]: https://github.com/Abdulrahman295/archive.koplugin/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Abdulrahman295/archive.koplugin/releases/tag/v0.1.0
